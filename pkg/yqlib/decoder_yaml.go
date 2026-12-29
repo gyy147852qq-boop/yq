@@ -81,6 +81,12 @@ func (dec *yamlDecoder) processReadStream(reader *bufio.Reader) (io.Reader, stri
 		if separatorPrefixRe.MatchString(line) {
 			match := separatorPrefixRe.FindString(line)
 			remainder := line[len(match):]
+			// If the inline content itself starts with a document marker, keep
+			// the original line intact so the YAML parser treats it as a scalar
+			// instead of stripping a second separator.
+			if remainder == "---" || strings.HasPrefix(remainder, "--- ") || strings.HasPrefix(remainder, "---\t") {
+				return io.MultiReader(strings.NewReader(line+newline), reader), sb.String(), nil
+			}
 			// normalise separator newline: if original had none, default to LF
 			sepNewline := newline
 			if sepNewline == "" {

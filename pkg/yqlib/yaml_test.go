@@ -21,6 +21,12 @@ var yamlFormatScenarios = []formatScenario{
 		expected:    "---\nfoo: 42\nbar: 43\n",
 	},
 	{
+		description: "scalar starting with doc separator",
+		skipDoc:     true,
+		input:       "--- --- 123\n",
+		expected:    "--- 123\n",
+	},
+	{
 		description: "scalar with doc separator",
 		skipDoc:     true,
 		input:       "--- cat",
